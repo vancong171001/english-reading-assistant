@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>English Reading Assistant — Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap"/>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0e1018;
+    --surface: #161822;
+    --surface2: #1e2130;
+    --surface3: #262a3e;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --accent: #7c6ef7;
+    --accent2: #a99ff9;
+    --accent-bg: rgba(124,110,247,0.12);
+    --teal: #2dd4ac;
+    --teal-bg: rgba(45,212,172,0.10);
+    --amber: #f5b944;
+    --amber-bg: rgba(245,185,68,0.12);
+    --red: #f26d6d;
+    --red-bg: rgba(242,109,109,0.10);
+    --text: #e6e8f0;
+    --text2: #8b90a8;
+    --text3: #555a72;
+    --shadow: 0 8px 32px rgba(0,0,0,0.45);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-xs: 5px;
+  }
+  .light {
+    --bg: #f0f2f8;
+    --surface: #ffffff;
+    --surface2: #f5f6fb;
+    --surface3: #eaecf5;
+    --border: rgba(0,0,0,0.07);
+    --border2: rgba(0,0,0,0.12);
+    --accent: #6254e8;
+    --accent2: #8072ef;
+    --accent-bg: rgba(98,84,232,0.08);
+    --teal: #1aaa88;
+    --teal-bg: rgba(26,170,136,0.08);
+    --amber: #d4960a;
+    --amber-bg: rgba(212,150,10,0.10);
+    --red: #d94f4f;
+    --red-bg: rgba(217,79,79,0.08);
+    --text: #1a1d2e;
+    --text2: #5a5f7a;
+    --text3: #a0a5c0;
+    --shadow: 0 8px 32px rgba(0,0,0,0.12);
+  }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+    overflow: hidden;
+  }
+  #root { width: 100vw; height: 100vh; }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 10px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ── DATA ────────────────────────────────────────────────────────────────
+const ARTICLE = {
+  title: "The Science of Deep Work",
+  subtitle: "How focused effort transforms ordinary minds into extraordinary ones",
+  author: "Cal Newport",
+  readTime: "8 min read",
+  paragraphs: [
+    { id: 1, text: [
+      { word: "Deep work", clickable: true },
+      { word: " is the ability to focus without ", clickable: false },
+      { word: "distraction", clickable: true },
+      { word: " on a ", clickable: false },
+      { word: "cognitively", clickable: true },
+      { word: " demanding task. It's a skill that allows you to quickly master complicated information and produce better results in less time. This type of work creates new value, improves your skill, and is hard to replicate.", clickable: false }
+    ]},
+    { id: 2, text: [
+      { word: "In contrast, ", clickable: false },
+      { word: "shallow work", clickable: true },
+      { word: " — tasks like email, meetings, and social media — can be performed while ", clickable: false },
+      { word: "distracted", clickable: true },
+      { word: " and often don't create much new value. The ", clickable: false },
+      { word: "proliferation", clickable: true },
+      { word: " of such tasks has made deep work increasingly rare and valuable.", clickable: false }
+    ]},
+    { id: 3, text: [
+      { word: "The ", clickable: false },
+      { word: "neurological", clickable: true },
+      { word: " argument for deep work comes from ", clickable: false },
+      { word: "myelin", clickable: true },
+      { word: " — the white matter in your brain that coats neurons. When you practice a skill with intense focus, the relevant neural circuits fire more ", clickable: false },
+      { word: "frequently", clickable: true },
+      { word: ". This triggers the ", clickable: false },
+      { word: "oligodendrocytes", clickable: true },
+      { word: " to add layers of myelin to the relevant neurons, making the circuits fire faster and cleaner.", clickable: false }
+    ]},
+    { id: 4, text: [
+      { word: "To ", clickable: false },
+      { word: "cultivate", clickable: true },
+      { word: " a deep work habit, you must first decide on your depth philosophy. Some people prefer a ", clickable: false },
+      { word: "monastic", clickable: true },
+      { word: " approach — ", clickable: false },
+      { word: "eliminating", clickable: true },
+      { word: " all shallow obligations entirely. Others adopt a bimodal philosophy, dividing time into deep and shallow periods.", clickable: false }
+    ]},
+  ]
+};
+
+const DICTIONARY = {
+  "deep work": { pos: "noun phrase", vn: "Làm việc sâu", def: "Professional activity performed in a state of distraction-free concentration.", example: "Deep work produces rare and valuable results.", uk: "/ˌdiːp ˈwɜːk/", us: "/ˌdiːp ˈwɜːrk/" },
+  "distraction": { pos: "noun", vn: "Sự xao nhãng", def: "A thing that prevents someone from giving full attention to something else.", example: "Social media is a constant source of distraction.", uk: "/dɪˈstrækʃən/", us: "/dɪˈstrækʃən/" },
+  "cognitively": { pos: "adverb", vn: "Về mặt nhận thức", def: "In a way that relates to the process of acquiring knowledge and understanding.", example: "The task was cognitively demanding.", uk: "/ˈkɒɡnɪtɪvli/", us: "/ˈkɑːɡnɪtɪvli/" },
+  "shallow work": { pos: "noun phrase", vn: "Làm việc nông cạn", def: "Non-cognitively demanding, logistical-style tasks often performed while distracted.", example: "Answering routine emails is shallow work.", uk: "/ˈʃæləʊ wɜːk/", us: "/ˈʃæloʊ wɜːrk/" },
+  "distracted": { pos: "adjective", vn: "Mất tập trung", def: "Unable to concentrate because of worries or other interruptions.", example: "She was too distracted to focus on her work.", uk: "/dɪˈstræktɪd/", us: "/dɪˈstræktɪd/" },
+  "proliferation": { pos: "noun", vn: "Sự phổ biến", def: "Rapid increase in the number or amount of something.", example: "The proliferation of smartphones changed society.", uk: "/prəˌlɪfəˈreɪʃən/", us: "/prəˌlɪfəˈreɪʃən/" },
+  "neurological": { pos: "adjective", vn: "Thuộc thần kinh học", def: "Relating to the science of the nervous system.", example: "Deep focus has neurological benefits.", uk: "/ˌnjʊərəˈlɒdʒɪkəl/", us: "/ˌnʊrəˈlɑːdʒɪkəl/" },
+  "myelin": { pos: "noun", vn: "Myelin (bao thần kinh)", def: "A white fatty substance that coats nerve fibers in the brain.", example: "Myelin helps neural circuits fire faster.", uk: "/ˈmaɪəlɪn/", us: "/ˈmaɪəlɪn/" },
+  "frequently": { pos: "adverb", vn: "Thường xuyên", def: "Regularly or habitually; often.", example: "He frequently reads for two hours without interruption.", uk: "/ˈfriːkwəntli/", us: "/ˈfriːkwəntli/" },
+  "oligodendrocytes": { pos: "noun", vn: "Tế bào thần kinh đệm ít nhánh", def: "Cells in the brain that produce myelin sheaths around nerve fibers.", example: "Oligodendrocytes are activated by repeated practice.", uk: "/ˌɒlɪɡəʊˈdendrəsaɪts/", us: "/ˌɑːlɪɡoʊˈdendrəsaɪts/" },
+  "cultivate": { pos: "verb", vn: "Trau dồi / Nuôi dưỡng", def: "To try to acquire or develop a quality, skill, or sentiment.", example: "You must cultivate the habit of deep focus.", uk: "/ˈkʌltɪveɪt/", us: "/ˈkʌltɪveɪt/" },
+  "monastic": { pos: "adjective", vn: "Khổ hạnh / Ẩn dật", def: "Resembling the secluded lifestyle of monks; austere and disciplined.", example: "He adopted a monastic approach to his work.", uk: "/məˈnæstɪk/", us: "/məˈnæstɪk/" },
+  "eliminating": { pos: "verb (present participle)", vn: "Loại bỏ", def: "Removing or getting rid of something completely.", example: "Eliminating distractions is the first step.", uk: "/ɪˈlɪmɪneɪtɪŋ/", us: "/ɪˈlɪmɪneɪtɪŋ/" },
+};
+
+const INITIAL_VOCAB = [
+  { id: 1, word: "proliferation", date: "2026-04-28", pos: "noun", vn: "Sự phổ biến", known: false },
+  { id: 2, word: "cognitively", date: "2026-04-28", pos: "adverb", vn: "Về mặt nhận thức", known: true },
+  { id: 3, word: "myelin", date: "2026-04-27", pos: "noun", vn: "Myelin", known: false },
+  { id: 4, word: "cultivate", date: "2026-04-27", pos: "verb", vn: "Trau dồi", known: true },
+  { id: 5, word: "monastic", date: "2026-04-26", pos: "adjective", vn: "Khổ hạnh", known: false },
+  { id: 6, word: "distraction", date: "2026-04-26", pos: "noun", vn: "Sự xao nhãng", known: true },
+  { id: 7, word: "neurological", date: "2026-04-25", pos: "adjective", vn: "Thuộc thần kinh học", known: true },
+];
+
+const STATS_DATA = [
+  { day: "Mon", en: "T2", count: 4 },
+  { day: "Tue", en: "T3", count: 7 },
+  { day: "Wed", en: "T4", count: 3 },
+  { day: "Thu", en: "T5", count: 9 },
+  { day: "Fri", en: "T6", count: 6 },
+  { day: "Sat", en: "T7", count: 12 },
+  { day: "Sun", en: "CN", count: 5 },
+];
+
+const T = {
+  en: {
+    tabs: { lookup: "Lookup", vocab: "Vocabulary", flash: "Flashcards", stats: "Stats", settings: "Settings" },
+    lookup: { title: "Word Lookup", placeholder: "Click a word in the article →", save: "Save Word", saved: "Saved!", alreadySaved: "Already saved", definition: "Definition", example: "Example", translation: "Vietnamese", phonetic: "Phonetic" },
+    vocab: { title: "My Vocabulary", total: "total words", known: "known", unknown: "to review", search: "Search words...", markKnown: "Mark as known", markUnknown: "Mark as unknown", delete: "Delete", noWords: "No words saved yet. Click words in the article to look them up!", filter: { all: "All", known: "Known", review: "To Review" } },
+    flash: { title: "Flashcards", progress: "Card", of: "of", known: "Known", toReview: "To Review", flip: "Tap to reveal", front: "EN", back: "VN", correct: "Got it!", wrong: "Try again", restart: "Restart", done: "All done! 🎉", doneMsg: "You reviewed all cards.", reviewAgain: "Review Again" },
+    stats: { title: "Learning Stats", wordsThisWeek: "Words this week", streak: "Day streak", totalWords: "Total words", avgPerDay: "Avg / day", chart: "Words learned per day", today: "Today" },
+    settings: { title: "Settings", theme: "Theme", dark: "Dark", light: "Light", lang: "Language", autoSave: "Auto-save looked-up words", notification: "Daily reminder", notifTime: "Reminder time", clearData: "Clear all data", version: "Version 1.0.0 — English Reading Assistant" },
+    article: { readingTime: "Reading Time", progress: "Progress" },
+  },
+  vi: {
+    tabs: { lookup: "Tra từ", vocab: "Từ vựng", flash: "Flashcard", stats: "Thống kê", settings: "Cài đặt" },
+    lookup: { title: "Tra Nghĩa Từ", placeholder: "Nhấn vào từ trong bài →", save: "Lưu từ", saved: "Đã lưu!", alreadySaved: "Đã lưu rồi", definition: "Định nghĩa", example: "Ví dụ", translation: "Tiếng Việt", phonetic: "Phiên âm" },
+    vocab: { title: "Từ Vựng Của Tôi", total: "từ đã lưu", known: "đã thuộc", unknown: "cần ôn", search: "Tìm kiếm...", markKnown: "Đánh dấu đã thuộc", markUnknown: "Đánh dấu chưa thuộc", delete: "Xóa", noWords: "Chưa có từ nào. Nhấn vào từ trong bài để tra nghĩa!", filter: { all: "Tất cả", known: "Đã thuộc", review: "Cần ôn" } },
+    flash: { title: "Ôn Tập Flashcard", progress: "Thẻ", of: "/", known: "Đã thuộc", toReview: "Cần ôn", flip: "Nhấn để lật", front: "EN", back: "VN", correct: "Thuộc rồi!", wrong: "Ôn lại", restart: "Bắt đầu lại", done: "Hoàn thành! 🎉", doneMsg: "Bạn đã ôn hết tất cả các thẻ.", reviewAgain: "Ôn lại" },
+    stats: { title: "Thống Kê Học Tập", wordsThisWeek: "Từ tuần này", streak: "Ngày liên tiếp", totalWords: "Tổng từ vựng", avgPerDay: "TB / ngày", chart: "Số từ học mỗi ngày", today: "Hôm nay" },
+    settings: { title: "Cài Đặt", theme: "Giao diện", dark: "Tối", light: "Sáng", lang: "Ngôn ngữ", autoSave: "Tự động lưu từ đã tra", notification: "Nhắc nhở hàng ngày", notifTime: "Giờ nhắc nhở", clearData: "Xóa toàn bộ dữ liệu", version: "Phiên bản 1.0.0 — English Reading Assistant" },
+    article: { readingTime: "Thời gian đọc", progress: "Tiến độ" },
+  }
+};
+
+// ── ICONS ─────────────────────────────────────────────────────────────
+const Icon = ({ name, size = 16 }) => {
+  const icons = {
+    lookup: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+    vocab: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>,
+    flash: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+    stats: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
+    settings: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>,
+    check: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>,
+    x: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+    sun: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>,
+    moon: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>,
+    trash: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>,
+    bookmark: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>,
+    volume: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>,
+    star: <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="0"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
+  };
+  return icons[name] || null;
+};
+
+// ── LOOKUP TAB ────────────────────────────────────────────────────────
+const LookupTab = ({ t, selectedWord, vocab, setVocab }) => {
+  const data = selectedWord ? DICTIONARY[selectedWord.toLowerCase()] : null;
+  const isSaved = vocab.some(v => v.word.toLowerCase() === (selectedWord || '').toLowerCase());
+  const [justSaved, setJustSaved] = useState(false);
+
+  const handleSave = () => {
+    if (!data || isSaved) return;
+    const newWord = { id: Date.now(), word: selectedWord, date: new Date().toISOString().split('T')[0], pos: data.pos, vn: data.vn, known: false };
+    setVocab(prev => [newWord, ...prev]);
+    setJustSaved(true);
+    setTimeout(() => setJustSaved(false), 2000);
+  };
+
+  const s = {
+    wrap: { padding: '16px', height: '100%', overflowY: 'auto' },
+    empty: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '200px', gap: '12px', color: 'var(--text2)', textAlign: 'center' },
+    emptyIcon: { fontSize: '36px' },
+    emptyText: { fontSize: '14px', lineHeight: 1.5 },
+    card: { background: 'var(--surface2)', borderRadius: 'var(--radius)', border: '1px solid var(--border)', overflow: 'hidden' },
+    header: { padding: '14px 16px', background: 'var(--surface3)', borderBottom: '1px solid var(--border)' },
+    wordRow: { display: 'flex', alignItems: 'baseline', gap: '10px', marginBottom: '8px' },
+    word: { fontSize: '22px', fontWeight: '700', color: 'var(--text)', letterSpacing: '-0.3px' },
+    pos: { display: 'inline-block', padding: '2px 8px', background: 'var(--accent-bg)', color: 'var(--accent2)', borderRadius: '20px', fontSize: '11px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '10px' },
+    pronunciationRow: { display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '8px' },
+    pronItem: { display: 'flex', alignItems: 'center', gap: '6px' },
+    pronLabel: { fontSize: '12px', fontWeight: '700', color: 'var(--text2)', letterSpacing: '0.5px', width: '22px', flexShrink: 0 },
+    pronBtn: { width: '22px', height: '22px', borderRadius: '50%', border: '1px solid var(--border2)', background: 'var(--surface)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent2)', transition: 'background 0.15s', padding: 0, flexShrink: 0 },
+    pronText: { fontSize: '13px', color: 'var(--teal)', fontFamily: "'DM Mono', monospace" },
+    pronDivider: { display: 'none' },
+    body: { padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px' },
+    field: {},
+    label: { fontSize: '10px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '1px', color: 'var(--text3)', marginBottom: '4px' },
+    value: { fontSize: '14px', color: 'var(--text)', lineHeight: 1.6 },
+    vn: { fontSize: '16px', fontWeight: '600', color: 'var(--amber)' },
+    example: { fontSize: '13px', color: 'var(--text2)', fontStyle: 'italic', lineHeight: 1.6, borderLeft: '2px solid var(--accent)', paddingLeft: '10px' },
+    actions: { display: 'flex', gap: '8px', padding: '0 16px 16px' },
+    saveBtn: { flex: 1, padding: '10px', borderRadius: 'var(--radius-sm)', border: 'none', cursor: isSaved ? 'default' : 'pointer', background: justSaved || isSaved ? 'var(--teal-bg)' : 'var(--accent)', color: justSaved || isSaved ? 'var(--teal)' : '#fff', fontWeight: '600', fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', transition: 'all 0.2s', fontFamily: "'DM Sans', sans-serif" },
+    audioBtn: { width: '40px', height: '40px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border2)', background: 'var(--surface3)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text2)', flexShrink: 0 },
+  };
+
+  if (!selectedWord || !data) return (
+    <div style={s.wrap}>
+      <div style={s.empty}>
+        <div style={s.emptyIcon}>👆</div>
+        <div style={s.emptyText}>{t.placeholder}</div>
+      </div>
+      <div style={{ marginTop: '16px' }}>
+        <div style={{ fontSize: '11px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '1px', color: 'var(--text3)', marginBottom: '10px' }}>Quick demo words</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+          {['Deep work','distraction','proliferation','myelin','cultivate','monastic'].map(w => (
+            <button key={w} style={{ padding: '5px 10px', borderRadius: '20px', border: '1px solid var(--border2)', background: 'var(--surface2)', color: 'var(--accent2)', fontSize: '12px', cursor: 'pointer', fontFamily: "'DM Sans', sans-serif" }}
+              onClick={() => {}}>
+              {w}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div style={s.wrap}>
+      <div style={s.card}>
+        <div style={s.header}>
+          <div style={s.wordRow}>
+            <span style={s.word}>{selectedWord}</span>
+          </div>
+          <div style={{marginBottom: '8px'}}>
+            <span style={s.pos}>{data.pos}</span>
+          </div>
+          <div style={s.pronunciationRow}>
+            <div style={s.pronItem}>
+              <span style={s.pronLabel}>UK</span>
+              <button style={s.pronBtn} title="Play UK pronunciation" onClick={e => { e.stopPropagation(); window.speechSynthesis && window.speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(selectedWord), {lang:'en-GB',rate:0.85})); }}>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              </button>
+              <span style={s.pronText}>{data.uk}</span>
+            </div>
+            <div style={s.pronItem}>
+              <span style={s.pronLabel}>US</span>
+              <button style={s.pronBtn} title="Play US pronunciation" onClick={e => { e.stopPropagation(); window.speechSynthesis && window.speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(selectedWord), {lang:'en-US',rate:0.85})); }}>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              </button>
+              <span style={s.pronText}>{data.us}</span>
+            </div>
+          </div>
+        </div>
+        <div style={s.body}>
+          <div style={s.field}>
+            <div style={s.label}>{t.translation}</div>
+            <div style={s.vn}>{data.vn}</div>
+          </div>
+          <div style={s.field}>
+            <div style={s.label}>{t.definition}</div>
+            <div style={s.value}>{data.def}</div>
+          </div>
+          <div style={s.field}>
+            <div style={s.label}>{t.example}</div>
+            <div style={s.example}>"{data.example}"</div>
+          </div>
+        </div>
+        <div style={s.actions}>
+          <button style={s.saveBtn} onClick={handleSave}>
+            {(justSaved || isSaved) ? <><Icon name="check" size={14}/> {isSaved && !justSaved ? t.alreadySaved : t.saved}</> : <><Icon name="bookmark" size={14}/> {t.save}</>}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ── VOCAB TAB ─────────────────────────────────────────────────────────
+const VocabTab = ({ t, vocab, setVocab }) => {
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('all');
+
+  const filtered = vocab.filter(v => {
+    const matchSearch = v.word.toLowerCase().includes(search.toLowerCase()) || v.vn.toLowerCase().includes(search.toLowerCase());
+    const matchFilter = filter === 'all' || (filter === 'known' && v.known) || (filter === 'review' && !v.known);
+    return matchSearch && matchFilter;
+  });
+
+  const toggleKnown = (id) => setVocab(prev => prev.map(v => v.id === id ? {...v, known: !v.known} : v));
+  const deleteWord = (id) => setVocab(prev => prev.filter(v => v.id !== id));
+  const knownCount = vocab.filter(v => v.known).length;
+
+  const s = {
+    wrap: { padding: '12px', display: 'flex', flexDirection: 'column', gap: '10px', height: '100%', overflowY: 'auto' },
+    statsRow: { display: 'flex', gap: '8px' },
+    statPill: (color) => ({ flex: 1, padding: '8px 10px', background: 'var(--surface2)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', textAlign: 'center' }),
+    statNum: (color) => ({ fontSize: '18px', fontWeight: '700', color }),
+    statLabel: { fontSize: '10px', color: 'var(--text3)', marginTop: '2px' },
+    search: { width: '100%', padding: '9px 12px', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', color: 'var(--text)', fontSize: '13px', outline: 'none', fontFamily: "'DM Sans', sans-serif" },
+    filters: { display: 'flex', gap: '6px' },
+    filterBtn: (active) => ({ flex: 1, padding: '6px', borderRadius: 'var(--radius-xs)', border: '1px solid ' + (active ? 'var(--accent)' : 'var(--border)'), background: active ? 'var(--accent-bg)' : 'transparent', color: active ? 'var(--accent2)' : 'var(--text2)', fontSize: '12px', fontWeight: active ? '600' : '400', cursor: 'pointer', fontFamily: "'DM Sans', sans-serif" }),
+    list: { display: 'flex', flexDirection: 'column', gap: '6px' },
+    item: { display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 12px', background: 'var(--surface2)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' },
+    dot: (known) => ({ width: '8px', height: '8px', borderRadius: '50%', background: known ? 'var(--teal)' : 'var(--text3)', flexShrink: 0 }),
+    itemMain: { flex: 1, minWidth: 0 },
+    itemWord: { fontSize: '14px', fontWeight: '600', color: 'var(--text)' },
+    itemVn: { fontSize: '12px', color: 'var(--text2)', marginTop: '2px' },
+    itemDate: { fontSize: '10px', color: 'var(--text3)' },
+    itemActions: { display: 'flex', gap: '4px', flexShrink: 0 },
+    actionBtn: (color) => ({ width: '28px', height: '28px', borderRadius: 'var(--radius-xs)', border: 'none', background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color }),
+    empty: { textAlign: 'center', padding: '24px', color: 'var(--text2)', fontSize: '13px', lineHeight: 1.6 },
+  };
+
+  return (
+    <div style={s.wrap}>
+      <div style={s.statsRow}>
+        <div style={s.statPill()}>
+          <div style={s.statNum('var(--text)')}>{vocab.length}</div>
+          <div style={s.statLabel}>{t.total}</div>
+        </div>
+        <div style={s.statPill()}>
+          <div style={s.statNum('var(--teal)')}>{knownCount}</div>
+          <div style={s.statLabel}>{t.known}</div>
+        </div>
+        <div style={s.statPill()}>
+          <div style={s.statNum('var(--amber)')}>{vocab.length - knownCount}</div>
+          <div style={s.statLabel}>{t.unknown}</div>
+        </div>
+      </div>
+      <input style={s.search} placeholder={t.search} value={search} onChange={e => setSearch(e.target.value)}/>
+      <div style={s.filters}>
+        {['all','known','review'].map(f => (
+          <button key={f} style={s.filterBtn(filter === f)} onClick={() => setFilter(f)}>{t.filter[f]}</button>
+        ))}
+      </div>
+      <div style={s.list}>
+        {filtered.length === 0 ? <div style={s.empty}>{t.noWords}</div> : filtered.map(v => (
+          <div key={v.id} style={s.item}>
+            <div style={s.dot(v.known)}></div>
+            <div style={s.itemMain}>
+              <div style={s.itemWord}>{v.word}</div>
+              <div style={s.itemVn}>{v.vn}</div>
+              <div style={s.itemDate}>{v.date}</div>
+            </div>
+            <div style={s.itemActions}>
+              <button style={s.actionBtn(v.known ? 'var(--text3)' : 'var(--teal)')} onClick={() => toggleKnown(v.id)} title={v.known ? t.markUnknown : t.markKnown}>
+                <Icon name="check" size={13}/>
+              </button>
+              <button style={s.actionBtn('var(--red)')} onClick={() => deleteWord(v.id)} title={t.delete}>
+                <Icon name="trash" size={13}/>
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ── FLASHCARD TAB ──────────────────────────────────────────────────────
+const FlashTab = ({ t, vocab }) => {
+  const deck = vocab.filter(v => !v.known);
+  const [idx, setIdx] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [done, setDone] = useState(false);
+  const [gotIt, setGotIt] = useState([]);
+
+  const current = deck[idx];
+  const knownCount = gotIt.length;
+  const reviewCount = deck.length - knownCount;
+  const progress = deck.length > 0 ? (idx / deck.length) * 100 : 0;
+
+  const handleGotIt = () => {
+    setGotIt(prev => [...prev, current.id]);
+    if (idx + 1 >= deck.length) setDone(true);
+    else { setIdx(i => i + 1); setFlipped(false); }
+  };
+  const handleTryAgain = () => {
+    if (idx + 1 >= deck.length) setDone(true);
+    else { setIdx(i => i + 1); setFlipped(false); }
+  };
+  const restart = () => { setIdx(0); setFlipped(false); setDone(false); setGotIt([]); };
+
+  const s = {
+    wrap: { padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px', height: '100%' },
+    topRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+    counter: { fontSize: '12px', color: 'var(--text2)' },
+    pills: { display: 'flex', gap: '6px' },
+    pill: (c) => ({ padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '600', background: c === 'teal' ? 'var(--teal-bg)' : 'var(--amber-bg)', color: c === 'teal' ? 'var(--teal)' : 'var(--amber)' }),
+    progressBar: { height: '3px', background: 'var(--surface3)', borderRadius: '10px', overflow: 'hidden' },
+    progressFill: { height: '100%', width: `${progress}%`, background: 'var(--accent)', borderRadius: '10px', transition: 'width 0.4s ease' },
+    cardWrap: { perspective: '800px', flex: 1 },
+    card: { width: '100%', height: '100%', position: 'relative', transformStyle: 'preserve-3d', transition: 'transform 0.5s cubic-bezier(0.4,0,0.2,1)', transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)', cursor: 'pointer' },
+    face: (back) => ({ position: 'absolute', inset: 0, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', background: back ? 'var(--surface3)' : 'var(--surface2)', borderRadius: 'var(--radius)', border: '1px solid var(--border2)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', padding: '20px', transform: back ? 'rotateY(180deg)' : 'rotateY(0deg)' }),
+    faceLabel: { fontSize: '10px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '2px', color: 'var(--text3)' },
+    faceWord: { fontSize: '26px', fontWeight: '700', color: 'var(--text)', textAlign: 'center', letterSpacing: '-0.5px' },
+    faceSub: { fontSize: '13px', color: 'var(--text2)', fontFamily: "'DM Mono', monospace" },
+    faceVn: { fontSize: '22px', fontWeight: '600', color: 'var(--amber)', textAlign: 'center' },
+    flipHint: { fontSize: '11px', color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px' },
+    actions: { display: 'flex', gap: '10px' },
+    btn: (color) => ({ flex: 1, padding: '12px', borderRadius: 'var(--radius-sm)', border: 'none', cursor: 'pointer', fontWeight: '600', fontSize: '14px', fontFamily: "'DM Sans', sans-serif", background: color === 'green' ? 'var(--teal-bg)' : 'var(--red-bg)', color: color === 'green' ? 'var(--teal)' : 'var(--red)', transition: 'all 0.15s', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }),
+    doneWrap: { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', textAlign: 'center' },
+    doneEmoji: { fontSize: '48px' },
+    doneTitle: { fontSize: '20px', fontWeight: '700', color: 'var(--text)' },
+    doneMsg: { fontSize: '14px', color: 'var(--text2)' },
+    restartBtn: { padding: '10px 24px', borderRadius: 'var(--radius-sm)', border: 'none', background: 'var(--accent)', color: '#fff', fontWeight: '600', cursor: 'pointer', fontSize: '14px', fontFamily: "'DM Sans', sans-serif" },
+    emptyWrap: { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px', color: 'var(--text2)', textAlign: 'center' },
+  };
+
+  if (deck.length === 0) return (
+    <div style={s.wrap}>
+      <div style={s.emptyWrap}>
+        <div style={{fontSize:'36px'}}>🎯</div>
+        <div style={{fontSize:'16px', fontWeight:'600', color:'var(--text)'}}>All caught up!</div>
+        <div style={{fontSize:'13px'}}>Save new words to start flashcard practice.</div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div style={s.wrap}>
+      <div style={s.topRow}>
+        <span style={s.counter}>{t.progress} {idx + 1} {t.of} {deck.length}</span>
+        <div style={s.pills}>
+          <span style={s.pill('teal')}>{t.known} {knownCount}</span>
+          <span style={s.pill('amber')}>{t.toReview} {reviewCount}</span>
+        </div>
+      </div>
+      <div style={s.progressBar}><div style={s.progressFill}/></div>
+      {done ? (
+        <div style={s.doneWrap}>
+          <div style={s.doneEmoji}>🎉</div>
+          <div style={s.doneTitle}>{t.done}</div>
+          <div style={s.doneMsg}>{t.doneMsg}</div>
+          <button style={s.restartBtn} onClick={restart}>{t.reviewAgain}</button>
+        </div>
+      ) : (
+        <>
+          <div style={s.cardWrap} onClick={() => setFlipped(f => !f)}>
+            <div style={s.card}>
+              <div style={s.face(false)}>
+                <div style={s.faceLabel}>{t.front}</div>
+                <div style={s.faceWord}>{current?.word}</div>
+                {DICTIONARY[current?.word?.toLowerCase()] && (
+                  <div style={s.faceSub}>{DICTIONARY[current.word.toLowerCase()].phonetic}</div>
+                )}
+                <div style={s.flipHint}>↩ {t.flip}</div>
+              </div>
+              <div style={s.face(true)}>
+                <div style={s.faceLabel}>{t.back}</div>
+                <div style={s.faceVn}>{current?.vn}</div>
+                <div style={{fontSize:'13px', color:'var(--text2)', textAlign:'center', lineHeight:1.5, maxWidth:'200px'}}>
+                  {DICTIONARY[current?.word?.toLowerCase()]?.def}
+                </div>
+              </div>
+            </div>
+          </div>
+          {flipped && (
+            <div style={s.actions}>
+              <button style={s.btn('red')} onClick={handleTryAgain}><Icon name="x" size={14}/>{t.wrong}</button>
+              <button style={s.btn('green')} onClick={handleGotIt}><Icon name="check" size={14}/>{t.correct}</button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+
+// ── STATS TAB ─────────────────────────────────────────────────────────
+const StatsTab = ({ t, lang, vocab }) => {
+  const totalThisWeek = STATS_DATA.reduce((s, d) => s + d.count, 0);
+  const maxCount = Math.max(...STATS_DATA.map(d => d.count));
+
+  const s = {
+    wrap: { padding: '14px', display: 'flex', flexDirection: 'column', gap: '14px', height: '100%', overflowY: 'auto' },
+    grid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' },
+    card: { padding: '12px', background: 'var(--surface2)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' },
+    cardNum: (color) => ({ fontSize: '22px', fontWeight: '700', color }),
+    cardLabel: { fontSize: '11px', color: 'var(--text3)', marginTop: '3px' },
+    chartCard: { background: 'var(--surface2)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', padding: '14px' },
+    chartTitle: { fontSize: '12px', fontWeight: '600', color: 'var(--text2)', marginBottom: '14px' },
+    chartArea: { display: 'flex', alignItems: 'flex-end', gap: '6px', height: '80px' },
+    barWrap: { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' },
+    bar: (count, isToday) => ({ width: '100%', height: `${(count / maxCount) * 70}px`, background: isToday ? 'var(--accent)' : 'var(--surface3)', borderRadius: '4px 4px 0 0', transition: 'height 0.6s cubic-bezier(0.4,0,0.2,1)', minHeight: '4px' }),
+    barLabel: (isToday) => ({ fontSize: '9px', color: isToday ? 'var(--accent2)' : 'var(--text3)', fontWeight: isToday ? '700' : '400' }),
+    barCount: { fontSize: '10px', color: 'var(--text2)', fontWeight: '600' },
+    streakCard: { padding: '14px', background: 'var(--amber-bg)', borderRadius: 'var(--radius-sm)', border: '1px solid rgba(245,185,68,0.2)', display: 'flex', alignItems: 'center', gap: '12px' },
+    streakEmoji: { fontSize: '28px' },
+    streakText: { flex: 1 },
+    streakNum: { fontSize: '20px', fontWeight: '700', color: 'var(--amber)' },
+    streakLabel: { fontSize: '12px', color: 'var(--text2)', marginTop: '2px' },
+  };
+
+  const todayIdx = 6; // Sunday = today in demo
+
+  return (
+    <div style={s.wrap}>
+      <div style={s.grid}>
+        <div style={s.card}>
+          <div style={s.cardNum('var(--accent2)')}>{totalThisWeek}</div>
+          <div style={s.cardLabel}>{t.wordsThisWeek}</div>
+        </div>
+        <div style={s.card}>
+          <div style={s.cardNum('var(--teal)')}>{vocab.length}</div>
+          <div style={s.cardLabel}>{t.totalWords}</div>
+        </div>
+        <div style={s.card}>
+          <div style={s.cardNum('var(--amber)')}>6.6</div>
+          <div style={s.cardLabel}>{t.avgPerDay}</div>
+        </div>
+        <div style={s.card}>
+          <div style={s.cardNum('var(--red)')}>4</div>
+          <div style={s.cardLabel}>{t.streak}</div>
+        </div>
+      </div>
+      <div style={s.chartCard}>
+        <div style={s.chartTitle}>{t.chart}</div>
+        <div style={s.chartArea}>
+          {STATS_DATA.map((d, i) => (
+            <div key={d.day} style={s.barWrap}>
+              <div style={s.barCount}>{d.count}</div>
+              <div style={s.bar(d.count, i === todayIdx)}></div>
+              <div style={s.barLabel(i === todayIdx)}>{lang === 'vi' ? d.en : d.day}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={s.streakCard}>
+        <div style={s.streakEmoji}>🔥</div>
+        <div style={s.streakText}>
+          <div style={s.streakNum}>4 {lang === 'vi' ? 'ngày' : 'days'}</div>
+          <div style={s.streakLabel}>{t.streak}</div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ── SETTINGS TAB ──────────────────────────────────────────────────────
+const SettingsTab = ({ t, theme, setTheme, lang, setLang, autoSave, setAutoSave, notif, setNotif }) => {
+  const s = {
+    wrap: { padding: '14px', display: 'flex', flexDirection: 'column', gap: '12px', height: '100%', overflowY: 'auto' },
+    section: { background: 'var(--surface2)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', overflow: 'hidden' },
+    row: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderBottom: '1px solid var(--border)' },
+    rowLast: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px' },
+    rowLabel: { fontSize: '13px', color: 'var(--text)', fontWeight: '500' },
+    segmented: { display: 'flex', background: 'var(--surface3)', borderRadius: 'var(--radius-xs)', padding: '3px', gap: '2px' },
+    segBtn: (active) => ({ padding: '4px 12px', borderRadius: '4px', border: 'none', cursor: 'pointer', fontSize: '12px', fontWeight: active ? '600' : '400', background: active ? 'var(--surface)' : 'transparent', color: active ? 'var(--text)' : 'var(--text2)', fontFamily: "'DM Sans', sans-serif", transition: 'all 0.15s', boxShadow: active ? '0 1px 3px rgba(0,0,0,0.2)' : 'none' }),
+    toggle: (on) => ({ width: '36px', height: '20px', borderRadius: '10px', background: on ? 'var(--accent)' : 'var(--surface3)', cursor: 'pointer', position: 'relative', transition: 'background 0.2s', border: 'none', flexShrink: 0 }),
+    toggleKnob: (on) => ({ position: 'absolute', top: '3px', left: on ? '19px' : '3px', width: '14px', height: '14px', borderRadius: '50%', background: '#fff', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.3)' }),
+    dangerBtn: { padding: '10px 14px', background: 'var(--red-bg)', border: '1px solid rgba(242,109,109,0.2)', borderRadius: 'var(--radius-sm)', color: 'var(--red)', fontSize: '13px', fontWeight: '600', cursor: 'pointer', fontFamily: "'DM Sans', sans-serif', display: 'flex', alignItems: 'center', gap: '6px", width: '100%', textAlign: 'left' },
+    version: { fontSize: '11px', color: 'var(--text3)', textAlign: 'center', marginTop: '4px' },
+  };
+
+  const Toggle = ({ on, toggle }) => (
+    <button style={s.toggle(on)} onClick={toggle}>
+      <div style={s.toggleKnob(on)}></div>
+    </button>
+  );
+
+  return (
+    <div style={s.wrap}>
+      <div style={s.section}>
+        <div style={s.row}>
+          <span style={s.rowLabel}>{t.theme}</span>
+          <div style={s.segmented}>
+            <button style={s.segBtn(theme === 'dark')} onClick={() => setTheme('dark')}><Icon name="moon" size={11}/> {t.dark}</button>
+            <button style={s.segBtn(theme === 'light')} onClick={() => setTheme('light')}><Icon name="sun" size={11}/> {t.light}</button>
+          </div>
+        </div>
+        <div style={s.rowLast}>
+          <span style={s.rowLabel}>{t.lang}</span>
+          <div style={s.segmented}>
+            <button style={s.segBtn(lang === 'en')} onClick={() => setLang('en')}>🇬🇧 EN</button>
+            <button style={s.segBtn(lang === 'vi')} onClick={() => setLang('vi')}>🇻🇳 VI</button>
+          </div>
+        </div>
+      </div>
+      <div style={s.section}>
+        <div style={s.row}>
+          <span style={s.rowLabel}>{t.autoSave}</span>
+          <Toggle on={autoSave} toggle={() => setAutoSave(v => !v)}/>
+        </div>
+        <div style={s.rowLast}>
+          <span style={s.rowLabel}>{t.notification}</span>
+          <Toggle on={notif} toggle={() => setNotif(v => !v)}/>
+        </div>
+      </div>
+      <button style={{...s.dangerBtn, display:'flex', alignItems:'center', gap:'8px'}} onClick={() => {}}>
+        <Icon name="trash" size={14}/> {t.clearData}
+      </button>
+      <div style={s.version}>{t.version}</div>
+    </div>
+  );
+};
+
+// ── POPUP ─────────────────────────────────────────────────────────────
+const Popup = ({ theme, setTheme, lang, setLang, selectedWord, vocab, setVocab }) => {
+  const [tab, setTab] = useState('lookup');
+  const [autoSave, setAutoSave] = useState(true);
+  const [notif, setNotif] = useState(false);
+  const t = T[lang];
+
+  const TABS = [
+    { id: 'lookup', icon: 'lookup' },
+    { id: 'vocab', icon: 'vocab' },
+    { id: 'flash', icon: 'flash' },
+    { id: 'stats', icon: 'stats' },
+    { id: 'settings', icon: 'settings' },
+  ];
+
+  useEffect(() => {
+    if (selectedWord) setTab('lookup');
+  }, [selectedWord]);
+
+  const s = {
+    popup: { width: '360px', height: '560px', background: 'var(--surface)', borderRadius: '16px', border: '1px solid var(--border2)', display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: 'var(--shadow)', flexShrink: 0 },
+    header: { padding: '12px 16px 0', background: 'var(--surface)', borderBottom: '1px solid var(--border)', flexShrink: 0 },
+    headerTop: { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' },
+    logo: { width: '24px', height: '24px', borderRadius: '6px', background: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px' },
+    appName: { fontSize: '13px', fontWeight: '700', color: 'var(--text)', flex: 1 },
+    langBadge: { padding: '2px 8px', borderRadius: '20px', background: 'var(--surface3)', fontSize: '10px', fontWeight: '600', color: 'var(--text2)', cursor: 'pointer' },
+    tabs: { display: 'flex', gap: '0' },
+    tab: (active) => ({ flex: 1, padding: '8px 4px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px', border: 'none', background: 'transparent', cursor: 'pointer', color: active ? 'var(--accent2)' : 'var(--text3)', borderBottom: active ? '2px solid var(--accent)' : '2px solid transparent', transition: 'all 0.15s', fontFamily: "'DM Sans', sans-serif" }),
+    tabLabel: { fontSize: '9px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.5px' },
+    body: { flex: 1, overflowY: 'auto' },
+  };
+
+  return (
+    <div style={s.popup}>
+      <div style={s.header}>
+        <div style={s.headerTop}>
+          <div style={s.logo}>📖</div>
+          <span style={s.appName}>Reading Assistant</span>
+          <span style={s.langBadge} onClick={() => setLang(l => l === 'en' ? 'vi' : 'en')}>
+            {lang === 'en' ? '🇬🇧 EN' : '🇻🇳 VI'}
+          </span>
+        </div>
+        <div style={s.tabs}>
+          {TABS.map(tb => (
+            <button key={tb.id} style={s.tab(tab === tb.id)} onClick={() => setTab(tb.id)}>
+              <Icon name={tb.icon} size={15}/>
+              <span style={s.tabLabel}>{t.tabs[tb.id]}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div style={s.body}>
+        {tab === 'lookup' && <LookupTab t={t.lookup} selectedWord={selectedWord} vocab={vocab} setVocab={setVocab}/>}
+        {tab === 'vocab' && <VocabTab t={t.vocab} vocab={vocab} setVocab={setVocab}/>}
+        {tab === 'flash' && <FlashTab t={t.flash} vocab={vocab}/>}
+        {tab === 'stats' && <StatsTab t={t.stats} lang={lang} vocab={vocab}/>}
+        {tab === 'settings' && <SettingsTab t={t.settings} theme={theme} setTheme={setTheme} lang={lang} setLang={setLang} autoSave={autoSave} setAutoSave={setAutoSave} notif={notif} setNotif={setNotif}/>}
+      </div>
+    </div>
+  );
+};
+
+// ── TOOLTIP ───────────────────────────────────────────────────────────
+const WordTooltip = ({ word, onSave, isSaved, lang }) => {
+  const data = DICTIONARY[word.toLowerCase()];
+  if (!data) return null;
+  const t = T[lang].lookup;
+  const [saved, setSaved] = useState(isSaved);
+
+  return (
+    <div style={{ position: 'absolute', bottom: 'calc(100% + 8px)', left: '50%', transform: 'translateX(-50%)', zIndex: 100, background: 'var(--surface)', border: '1px solid var(--border2)', borderRadius: '10px', padding: '10px 12px', boxShadow: '0 8px 24px rgba(0,0,0,0.4)', width: '220px', whiteSpace: 'normal' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '6px' }}>
+        <div>
+          <div style={{ fontWeight: '700', fontSize: '14px', color: 'var(--text)' }}>{word}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '3px' }}>
+            <span style={{ fontSize: '10px', fontWeight: '700', color: 'var(--text3)' }}>UK</span>
+            <button onClick={e => { e.stopPropagation(); window.speechSynthesis && window.speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(word), {lang:'en-GB',rate:0.85})); }} style={{ width:'18px', height:'18px', borderRadius:'50%', border:'1px solid var(--border2)', background:'var(--surface3)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--accent2)', padding:0, flexShrink:0 }}>
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            </button>
+            <span style={{ fontSize: '11px', color: 'var(--teal)', fontFamily: "'DM Mono', monospace" }}>{data.uk}</span>
+            <span style={{ fontSize: '10px', fontWeight: '700', color: 'var(--text3)' }}>US</span>
+            <button onClick={e => { e.stopPropagation(); window.speechSynthesis && window.speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(word), {lang:'en-US',rate:0.85})); }} style={{ width:'18px', height:'18px', borderRadius:'50%', border:'1px solid var(--border2)', background:'var(--surface3)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--accent2)', padding:0, flexShrink:0 }}>
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            </button>
+            <span style={{ fontSize: '11px', color: 'var(--teal)', fontFamily: "'DM Mono', monospace" }}>{data.us}</span>
+          </div>
+        </div>
+        <button onClick={() => { onSave(); setSaved(true); }} style={{ padding: '3px 8px', background: saved ? 'var(--teal-bg)' : 'var(--accent-bg)', border: 'none', borderRadius: '6px', color: saved ? 'var(--teal)' : 'var(--accent2)', fontSize: '11px', fontWeight: '600', cursor: 'pointer', flexShrink: 0, fontFamily: "'DM Sans', sans-serif" }}>
+          {saved ? '✓' : t.save}
+        </button>
+      </div>
+      <div style={{ fontSize: '13px', color: 'var(--amber)', fontWeight: '600', marginBottom: '4px' }}>{data.vn}</div>
+      <div style={{ fontSize: '12px', color: 'var(--text2)', lineHeight: 1.5 }}>{data.def}</div>
+      <div style={{ position: 'absolute', bottom: '-6px', left: '50%', transform: 'translateX(-50%)', width: '12px', height: '12px', background: 'var(--surface)', border: '1px solid var(--border2)', borderRadius: '2px', transform: 'translateX(-50%) rotate(45deg)', borderTop: 'none', borderLeft: 'none' }}/>
+    </div>
+  );
+};
+
+// ── ARTICLE ───────────────────────────────────────────────────────────
+const ArticlePane = ({ lang, vocab, setVocab, setSelectedWord, scrollPct, setScrollPct }) => {
+  const ref = useRef();
+  const [tooltip, setTooltip] = useState(null); // { word, el }
+  const t = T[lang].article;
+
+  const handleScroll = () => {
+    const el = ref.current;
+    if (!el) return;
+    const pct = (el.scrollTop / (el.scrollHeight - el.clientHeight)) * 100;
+    setScrollPct(Math.round(pct));
+  };
+
+  const handleWordClick = (word, e) => {
+    e.stopPropagation();
+    const lower = word.toLowerCase();
+    if (!DICTIONARY[lower]) return;
+    setSelectedWord(word);
+    setTooltip(tooltip?.word === word ? null : { word, target: e.currentTarget });
+  };
+
+  const saveFromTooltip = (word) => {
+    const lower = word.toLowerCase();
+    const data = DICTIONARY[lower];
+    if (!data || vocab.some(v => v.word.toLowerCase() === lower)) return;
+    setVocab(prev => [{ id: Date.now(), word, date: new Date().toISOString().split('T')[0], pos: data.pos, vn: data.vn, known: false }, ...prev]);
+  };
+
+  const s = {
+    pane: { flex: 1, overflowY: 'auto', padding: '40px 48px', position: 'relative', scrollBehavior: 'smooth' },
+    meta: { display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' },
+    metaTag: { padding: '3px 10px', background: 'var(--accent-bg)', color: 'var(--accent2)', borderRadius: '20px', fontSize: '11px', fontWeight: '600' },
+    metaTime: { fontSize: '12px', color: 'var(--text3)' },
+    title: { fontSize: '28px', fontWeight: '700', color: 'var(--text)', lineHeight: 1.25, marginBottom: '10px', letterSpacing: '-0.5px', fontFamily: "'Lora', serif" },
+    subtitle: { fontSize: '16px', color: 'var(--text2)', lineHeight: 1.6, marginBottom: '8px', fontFamily: "'Lora', serif", fontStyle: 'italic' },
+    author: { fontSize: '13px', color: 'var(--text3)', marginBottom: '28px' },
+    divider: { height: '1px', background: 'var(--border)', marginBottom: '24px' },
+    para: { fontSize: '16px', lineHeight: 1.8, color: 'var(--text)', marginBottom: '20px', fontFamily: "'Lora', serif" },
+    wordSpan: (clickable) => clickable ? { color: 'var(--accent2)', borderBottom: '1px dashed var(--accent)', cursor: 'pointer', position: 'relative', display: 'inline-block', padding: '0 1px' } : {},
+    progressLabel: { fontSize: '12px', color: 'var(--text2)', fontWeight: '600' },
+    progressNum: { color: 'var(--teal)', fontFamily: "'DM Mono', monospace" },
+  };
+
+  return (
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', position: 'relative' }}>
+      {/* Progress bar */}
+      <div style={{ height: '3px', background: 'var(--surface3)', flexShrink: 0 }}>
+        <div style={{ height: '100%', width: `${scrollPct}%`, background: 'linear-gradient(90deg, var(--accent), var(--teal))', transition: 'width 0.2s' }}/>
+      </div>
+      {/* Reading stats bar */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '8px 48px', background: 'var(--surface2)', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
+        <span style={s.progressLabel}>{t.readingTime}: <span style={s.progressNum}>~8 min</span></span>
+        <span style={s.progressLabel}>{t.progress}: <span style={s.progressNum}>{scrollPct}%</span></span>
+      </div>
+      {/* Article */}
+      <div ref={ref} style={s.pane} onScroll={handleScroll} onClick={() => setTooltip(null)}>
+        <div style={s.meta}>
+          <span style={s.metaTag}>Deep Work</span>
+          <span style={s.metaTime}>{ARTICLE.readTime}</span>
+        </div>
+        <h1 style={s.title}>{ARTICLE.title}</h1>
+        <p style={s.subtitle}>{ARTICLE.subtitle}</p>
+        <p style={s.author}>— {ARTICLE.author}</p>
+        <div style={s.divider}/>
+        {ARTICLE.paragraphs.map(p => (
+          <p key={p.id} style={s.para}>
+            {p.text.map((seg, i) => (
+              seg.clickable ? (
+                <span key={i} style={{ position: 'relative', display: 'inline-block' }}>
+                  <span style={s.wordSpan(true)} onClick={e => handleWordClick(seg.word, e)}>
+                    {seg.word}
+                  </span>
+                  {tooltip?.word === seg.word && tooltip?.target?.closest('span') === null && (
+                    <WordTooltip word={seg.word} onSave={() => saveFromTooltip(seg.word)} isSaved={vocab.some(v => v.word.toLowerCase() === seg.word.toLowerCase())} lang={lang}/>
+                  )}
+                </span>
+              ) : <span key={i}>{seg.word}</span>
+            ))}
+          </p>
+        ))}
+        {/* Extra filler paragraphs to enable scrolling */}
+        <p style={s.para} onClick={() => setTooltip(null)}>
+          The rhythmic philosopher William James noted that the ability to return your attention, over and over, to the same object of thought, is the very root of judgment, character, and will. He believed that an education which could improve this faculty would be the education par excellence.
+        </p>
+        <p style={s.para}>
+          Yet in our current moment, this faculty is under assault. Every tool of modern knowledge work — email, Slack, Twitter, open offices — is pulling us toward shallow engagement. The shallow is seductive because it creates the feeling of productivity without the substance.
+        </p>
+        <p style={s.para}>
+          Newport's prescription is simple, if difficult: schedule blocks of deep work into your calendar as you would any important meeting. Guard these blocks with fierce intention. Refuse interruptions. And over time, your capacity for depth will grow — like a muscle trained through deliberate exercise.
+        </p>
+        <div style={{ height: '60px' }}/>
+      </div>
+    </div>
+  );
+};
+
+// ── MAIN APP ──────────────────────────────────────────────────────────
+const App = () => {
+  const [theme, setTheme] = useState('dark');
+  const [lang, setLang] = useState('en');
+  const [vocab, setVocab] = useState(INITIAL_VOCAB);
+  const [selectedWord, setSelectedWord] = useState(null);
+  const [scrollPct, setScrollPct] = useState(0);
+
+  useEffect(() => {
+    document.body.className = theme === 'light' ? 'light' : '';
+  }, [theme]);
+
+  const handleWordClick = (word) => {
+    setSelectedWord(word);
+  };
+
+  const s = {
+    shell: { width: '100vw', height: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)', overflow: 'hidden' },
+    bar: { height: '36px', background: 'var(--surface)', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', padding: '0 16px', gap: '8px', flexShrink: 0 },
+    trafficDot: (c) => ({ width: '11px', height: '11px', borderRadius: '50%', background: c }),
+    urlBar: { flex: 1, height: '22px', background: 'var(--surface3)', borderRadius: '6px', display: 'flex', alignItems: 'center', paddingLeft: '10px', fontSize: '11px', color: 'var(--text2)', marginLeft: '12px', letterSpacing: '0.1px' },
+    extIcon: { width: '24px', height: '24px', borderRadius: '6px', background: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', cursor: 'pointer', marginLeft: '8px' },
+    main: { flex: 1, display: 'flex', overflow: 'hidden' },
+    demoLabel: { position: 'absolute', bottom: '12px', left: '50%', transform: 'translateX(-50%)', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: '20px', padding: '4px 14px', fontSize: '11px', color: 'var(--text3)', pointerEvents: 'none', zIndex: 10, whiteSpace: 'nowrap' },
+  };
+
+  return (
+    <div style={s.shell}>
+      {/* Browser chrome */}
+      <div style={s.bar}>
+        <div style={{display:'flex',gap:'5px'}}>
+          <div style={s.trafficDot('#f26d6d')}/>
+          <div style={s.trafficDot('#f5b944')}/>
+          <div style={s.trafficDot('#2dd4ac')}/>
+        </div>
+        <div style={s.urlBar}>
+          🔒 &nbsp; medium.com/deep-work-the-science-of-focused-effort
+        </div>
+        <div style={s.extIcon} title="English Reading Assistant">📖</div>
+        <div style={{ display: 'flex', gap: '4px', marginLeft: '4px' }}>
+          <button style={{ padding: '3px 10px', borderRadius: '6px', border: '1px solid var(--border)', background: 'transparent', cursor: 'pointer', fontSize: '11px', color: 'var(--text2)', fontFamily: "'DM Sans', sans-serif" }} onClick={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}>
+            {theme === 'dark' ? '☀️' : '🌙'}
+          </button>
+          <button style={{ padding: '3px 10px', borderRadius: '6px', border: '1px solid var(--border)', background: 'transparent', cursor: 'pointer', fontSize: '11px', color: 'var(--text2)', fontFamily: "'DM Sans', sans-serif" }} onClick={() => setLang(l => l === 'en' ? 'vi' : 'en')}>
+            {lang === 'en' ? '🇻🇳' : '🇬🇧'}
+          </button>
+        </div>
+      </div>
+      {/* Content */}
+      <div style={s.main}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', position: 'relative' }}>
+          <ArticlePane lang={lang} vocab={vocab} setVocab={setVocab} setSelectedWord={handleWordClick} scrollPct={scrollPct} setScrollPct={setScrollPct}/>
+          <div style={s.demoLabel}>
+            {lang === 'en' ? '← Click highlighted words to look them up' : '← Nhấn vào từ được gạch chân để tra nghĩa'}
+          </div>
+        </div>
+        {/* Extension popup */}
+        <div style={{ padding: '16px', display: 'flex', alignItems: 'flex-start', background: 'var(--surface2)', borderLeft: '1px solid var(--border)', flexShrink: 0 }}>
+          <Popup theme={theme} setTheme={setTheme} lang={lang} setLang={setLang} selectedWord={selectedWord} vocab={vocab} setVocab={setVocab}/>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
