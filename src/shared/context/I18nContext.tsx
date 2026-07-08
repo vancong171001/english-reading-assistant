@@ -30,9 +30,9 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const t = useMemo(() => createT(language), [language]);
 
   return (
-    <I18nContext.Provider value={{ t, language, toggleLanguage }}>
+    <I18nContext value={{ t, language, toggleLanguage }}>
       {children}
-    </I18nContext.Provider>
+    </I18nContext>
   );
 };
 
