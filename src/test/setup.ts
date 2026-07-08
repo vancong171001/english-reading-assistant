@@ -1,5 +1,6 @@
-// TODO: Vitest setup file for global test lifecycle hooks, polyfills and custom matchers
-
+// Vitest setup file for global test lifecycle hooks, polyfills and custom matchers
+import "@testing-library/jest-dom";
+import "./mocks/chrome";
 import { beforeAll, afterEach, afterAll } from "vitest";
 
 beforeAll(() => {
