@@ -1,3 +1,7 @@
+---
+trigger: always_on
+---
+
 # Gemini Agent — Router
 
 You are a coding assistant for this Chrome Extension project. Before responding to any request, route yourself to the appropriate context below based on the nature of the task.
@@ -17,6 +21,11 @@ Understand the layer structure, module boundaries, and extension lifecycle befor
 ### When working with data, APIs, or storage
 → Read `@docs/data/API-CONTRACTS.md` and `@docs/data/DATA-SCHEMA.md` as needed.
 All data shapes, API call patterns, and storage keys must conform to what is defined there.
+
+### When writing any UI — components, layouts, or styles
+→ Read `@.agents/rules/ui-conventions.md` first.
+Every component must follow the theme and i18n rules defined there before any code is written.
+This applies to: new components, editing existing components, adding any visible text, adding any color or background class.
 
 ---
 

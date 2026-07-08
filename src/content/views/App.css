@@ -1,3 +1,5 @@
+@import "@/shared/styles/tokens.css";
+
 .popup-container {
   position: fixed;
   right: 0;
@@ -12,8 +14,8 @@
 }
 
 .popup-content {
-  background-color: white;
-  color: #1f2937;
+  background-color: var(--surface);
+  color: var(--text);
   border-radius: 0.5rem;
   box-shadow:
     0 4px 6px -1px rgb(0 0 0 / 0.1),
@@ -36,11 +38,11 @@
     0 1px 2px -1px rgb(0 0 0 / 0.1);
   cursor: pointer;
   border: none;
-  background-color: #288cd7;
+  background-color: var(--accent);
 }
 
 .toggle-button:hover {
-  background-color: #1e6aa3;
+  background-color: var(--accent2);
 }
 
 .button-icon {

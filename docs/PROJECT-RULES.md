@@ -202,7 +202,44 @@ docs(api-contracts): add PLAY_AUDIO message type
 
 ---
 
-## 10. What AI Coding Assistants Must Not Do
+## 10. Theme Rules
+
+- [STRICT] **No hardcoded one-sided color classes.** Every color must have a light/dark pair.
+  ```tsx
+  // wrong
+  <div className="bg-white text-gray-900">
+
+  // correct
+  <div className="bg-white dark:bg-gray-900 text-gray-900 dark:text-white">
+  ```
+- Dark mode uses **class strategy** (Tailwind v4: `@variant dark (&:where(.dark, .dark *))`).
+- Class `'dark'` is applied to `document.documentElement` by `useTheme()` only — never toggled manually in a component.
+- Theme preference is stored via `core/browser/storage.ts` (key: `STORAGE_KEYS.SETTINGS`) — never `localStorage`.
+- Default theme: follows `window.matchMedia('(prefers-color-scheme: dark)')` on first install.
+
+---
+
+## 11. i18n Rules
+
+- [STRICT] **No hardcoded UI text strings in components.** Every visible string must come from `t('key')`.
+  ```tsx
+  // wrong
+  <button>Save word</button>
+
+  // correct
+  const { t } = useI18n()
+  <button>{t('saveWord')}</button>
+  ```
+- Hook: `useI18n()` from `shared/hooks/useI18n.ts` — returns `{ t, language, toggleLanguage }`.
+- Translation source: `public/_locales/en/messages.json` and `public/_locales/vi/messages.json` — **single source of truth**.
+- When adding a new key: update **both** `en/messages.json` and `vi/messages.json` simultaneously. A key missing from either file is a bug.
+- Key naming: `camelCase` — e.g. `saveWord`, `flipCard`, `streakDays`.
+- Language preference stored via `core/browser/storage.ts` — never `localStorage`.
+- Init value: read from storage first, fallback to `chrome.i18n.getUILanguage()`.
+
+---
+
+## 12. What AI Coding Assistants Must Not Do
 
 This section exists because AI tools (Copilot, Claude, Cursor, etc.) are used on this project and tend to make specific classes of mistakes:
 
